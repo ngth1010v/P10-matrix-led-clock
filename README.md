@@ -8,6 +8,7 @@
 [![ESP32](https://img.shields.io/badge/MCU-ESP32-E7352C?logo=espressif&logoColor=white)](https://www.espressif.com/en/products/socs/esp32)
 [![Arduino](https://img.shields.io/badge/Framework-Arduino-00979D?logo=arduino&logoColor=white)](https://www.arduino.cc/)
 [![C++](https://img.shields.io/badge/Language-C%2B%2B-00599C?logo=cplusplus&logoColor=white)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <table>
   <tr>
@@ -60,3 +61,7 @@ Press the config button → connect to the ESP32's Wi-Fi → open `http://192.16
 ## 📄 Report
 
 Full project report (Vietnamese): [`docs/report.tex`](docs/report.tex) · [`docs/report.docx`](docs/report.docx)
+
+## 📜 License
+
+Released under the [MIT License](LICENSE).
