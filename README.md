@@ -2,271 +2,61 @@
 
 # ⏰ ESP32 P10 Schedule Clock
 
-**A self-syncing LED matrix clock built on ESP32 and two P10 panels — with a hand-written P10 driver, NTP time sync and a Wi-Fi web configuration portal.**
+**LED matrix clock on ESP32 + 2 P10 panels, with NTP time sync and Wi-Fi web configuration.**
 
 [![PlatformIO](https://img.shields.io/badge/PlatformIO-esp32dev-F5822A?logo=platformio&logoColor=white)](https://platformio.org/)
 [![ESP32](https://img.shields.io/badge/MCU-ESP32-E7352C?logo=espressif&logoColor=white)](https://www.espressif.com/en/products/socs/esp32)
 [![Arduino](https://img.shields.io/badge/Framework-Arduino-00979D?logo=arduino&logoColor=white)](https://www.arduino.cc/)
 [![C++](https://img.shields.io/badge/Language-C%2B%2B-00599C?logo=cplusplus&logoColor=white)](#)
-[![FreeRTOS](https://img.shields.io/badge/RTOS-FreeRTOS-5BA829)](https://www.freertos.org/)
 
-<img src="docs/images/product_normal_mode.jpg" alt="Clock in normal mode" width="720">
-
-<sub>64 × 16 px display · NTP sync · Web config · Sleep schedule · Animated digits</sub>
-
-[Features](#-features) •
-[Gallery](#-gallery) •
-[Hardware](#-hardware) •
-[Architecture](#-software-architecture) •
-[Getting Started](#-getting-started) •
-[Configuration](#-configuration) •
-[Report](#-project-report)
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/product_normal_mode.jpg" alt="Normal mode" width="400"><br><sub><b>Normal mode</b></sub></td>
+    <td align="center"><img src="docs/images/product_sleep_mode.jpg" alt="Sleep mode" width="400"><br><sub><b>Sleep mode</b></sub></td>
+  </tr>
+</table>
 
 </div>
-
----
 
 ## ✨ Features
 
-| | Feature | Details |
-|:-:|---|---|
-| 🕒 | **Time display** | Hours, minutes, seconds in a large 9 px font |
-| 📅 | **Date display** | Day of week + day/month in a compact 5 px font |
-| 🌐 | **NTP sync** | Syncs about every 60 s, falls back across 5 NTP servers |
-| 🔁 | **Auto reconnect** | Reconnects to Wi-Fi automatically after a drop |
-| ⏱️ | **Offline timekeeping** | Local timer keeps running without Internet (~1–2 s/day drift) |
-| 📶 | **Web configuration** | Press the button → ESP32 opens an Access Point → configure at `192.168.4.1` |
-| 💾 | **Persistent settings** | Wi-Fi, timezone, offset and sleep schedule survive power loss |
-| 🌙 | **Sleep mode** | Minimal layout during a configurable window (handles ranges past midnight, e.g. `22:00 → 06:00`) |
-| 🎞️ | **Animations** | Smooth character transitions whenever the content changes |
-| 🛠️ | **Custom P10 driver** | No third-party P10 library — framebuffer + double buffering, 1/4 scan |
-
-## 📸 Gallery
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/images/product_1.jpg" alt="Finished product" width="100%"><br>
-      <sub><b>Finished device</b></sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/images/product_2.jpg" alt="Finished product, another angle" width="100%"><br>
-      <sub><b>Another angle</b></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="docs/images/product_normal_mode.jpg" alt="Normal mode" width="100%"><br>
-      <sub><b>Normal mode</b> — time, weekday, date</sub>
-    </td>
-    <td align="center">
-      <img src="docs/images/product_sleep_mode.jpg" alt="Sleep mode" width="100%"><br>
-      <sub><b>Sleep mode</b> — small clock only</sub>
-    </td>
-  </tr>
-</table>
-
-<details>
-<summary><b>🖼️ Display layouts</b></summary>
-<br>
-
-| Normal mode | Sleep mode |
-|:-:|:-:|
-| <img src="docs/images/layout_normal_mode.png" alt="Normal mode layout" width="360"> | <img src="docs/images/layout_sleep_mode.png" alt="Sleep mode layout" width="360"> |
-| Large `HH:MM:SS`, weekday top-right, `DD/MM` bottom-right | Small clock in the bottom-left corner |
-
-</details>
+- 🕒 Time, weekday and date on a **64 × 16 px** display
+- 🌐 Automatic **NTP** sync, keeps time locally when offline
+- 📶 **Web configuration** via the ESP32's own Wi-Fi Access Point
+- 💾 Settings persist across power loss
+- 🌙 Scheduled **sleep mode** (supports windows past midnight)
+- 🎞️ Animated transitions
+- 🛠️ **Custom P10 driver** — framebuffer + double buffering, no P10 library
 
 ## 🔌 Hardware
 
-| Component | Specification |
+ESP32 dev board · 2 × P10 red (32 × 16, 1/4 scan, HUB12) · 5 V – 2 A supply · 1 push button
+
+| P10 | `OE` | `A` | `B` | `CLK` | `LAT` | `DATA` | Button |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **ESP32** | 22 | 19 | 21 | 18 | 5 | 23 | 17 |
+
+## 🧩 Modules
+
+| Module | Role |
 |---|---|
-| **MCU** | ESP32 development board |
-| **LED matrix** | 2 × P10 red, 32 × 16 each, 1/4 scan, HUB12 → **64 × 16 px** |
-| **Power supply** | 5 V – 2 A (shared GND between ESP32 and P10) |
-| **Button** | 1 × push button (config mode) |
+| `main.cpp` | Orchestrates display mode and content |
+| `timer/` | Wi-Fi connection, NTP sync, local timekeeping |
+| `config/` | Access Point, web UI, config button |
+| `storer/` | Persistent configuration |
+| `display/` | P10 driver, font renderer, animator |
 
-<table>
-<tr>
-<td valign="top">
-
-### Pinout
-
-| P10 signal | ESP32 |
-|---|:-:|
-| `OE` | GPIO22 |
-| `A` | GPIO19 |
-| `B` | GPIO21 |
-| `CLK` | GPIO18 |
-| `LAT / STB` | GPIO5 |
-| `R / DATA` | GPIO23 |
-| **Config button** | GPIO17 → GND |
-
-</td>
-<td valign="top">
-
-<img src="docs/images/hardware_wiring.png" alt="Hardware wiring diagram" width="460">
-
-</td>
-</tr>
-</table>
-
-The two P10 modules are daisy-chained horizontally on the same data line.
-
-## 🧩 Software Architecture
-
-<p align="center">
-  <img src="docs/images/system_architecture.png" alt="System overview" width="640">
-</p>
-
-```mermaid
-flowchart LR
-    NTP[(NTP servers)] -- Wi-Fi STA --> Timer
-    Timer -- time --> Main
-    Main -- characters --> Animator
-    Animator <--> FontRenderer
-    Animator -- pixels --> P10Driver[P10 Driver]
-    P10Driver -- GPIO --> LED[[2 × P10 panels]]
-    User((User)) -- Wi-Fi AP / Web UI --> ConfigController
-    ConfigController -- save --> Storer[(Storer)]
-    Storer -- config --> Timer
-    Storer -- config --> Main
-```
-
-| Module | Path | Responsibility |
-|---|---|---|
-| **Main** | `src/main.cpp` | Orchestrates the system, chooses display mode and content |
-| **Timer** | `src/timer/` | Wi-Fi station connection, NTP sync, local timekeeping |
-| **Storer** | `src/storer/` | Persists Wi-Fi, timezone, time offset and sleep schedule |
-| **ConfigController** | `src/config/` | Access Point, web server and config button |
-| **FontRenderer** | `src/display/FontRenderer.*` | Converts characters into bitmap data |
-| **Animator** | `src/display/Animator.*` | Transition effects between old and new characters |
-| **P10Driver** | `src/display/P10Driver.*` | Drives the panels directly: shift, latch, row select, OE |
-
-<details>
-<summary><b>⚙️ How the P10 driver refreshes a row</b></summary>
-<br>
-
-1. Disable output (`OE`)
-2. Put pixel data on `DATA`
-3. Pulse `CLK` to shift the data in
-4. Pulse `LAT` to latch it
-5. Select the row group via `A` / `B` (1/4 scan → 4 groups)
-6. Enable output (`OE`) and hold for the configured on-time
-7. Disable `OE`, move to the next row
-
-The logical framebuffer is 64 × 16 bits (128 bytes). A separate physical buffer plus double buffering decouples content updates from the LED refresh loop to avoid tearing.
-
-</details>
-
-<details>
-<summary><b>🕒 Boot & time synchronization flow</b></summary>
-<br>
-
-<p align="center">
-  <img src="docs/images/boot_sync_flow.png" alt="Boot and sync flow" width="560">
-</p>
-
-NTP servers (in fallback order): `pool.ntp.org`, `time.nist.gov`, `time.google.com`, `0.pool.ntp.org`, `1.pool.ntp.org`.
-Time is stored as a Unix timestamp; timezone and offset are applied only when rendering.
-
-</details>
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- [PlatformIO](https://platformio.org/install) (CLI or VS Code extension)
-- An ESP32 dev board wired as in [Hardware](#-hardware)
-
-### Build & flash
+## 🚀 Build & Flash
 
 ```bash
-git clone https://github.com/ngth1010v/P10-matrix-led-clock.git
-cd P10-matrix-led-clock
-
 pio run                     # build
-pio run --target upload     # flash firmware
-pio device monitor          # serial monitor @ 115200
+pio run --target upload     # flash
 ```
-
-Dependencies (installed automatically by PlatformIO):
-[ESPAsyncWebServer](https://github.com/me-no-dev/ESPAsyncWebServer) ·
-[ArduinoJson 6](https://arduinojson.org/)
 
 ## 📶 Configuration
 
-<table>
-<tr>
-<td valign="top" width="55%">
+Press the config button → connect to the ESP32's Wi-Fi → open `http://192.168.4.1` → set Wi-Fi, timezone, offset and sleep schedule → **Commit**.
 
-1. Press the **config button** (GPIO17).
-2. The ESP32 starts its own **Wi-Fi Access Point**.
-3. Connect to it and open **`http://192.168.4.1`**.
-4. Set:
-   - Internet Wi-Fi (SSID / password)
-   - Config AP Wi-Fi
-   - Timezone & time offset
-   - Sleep schedule
-5. Press **Commit** — settings are saved and the AP closes.
+## 📄 Report
 
-</td>
-<td valign="top">
-
-<img src="docs/images/config_web_ui.png" alt="Web configuration UI" width="320">
-
-</td>
-</tr>
-</table>
-
-<p align="center">
-  <img src="docs/images/config_flow.png" alt="Configuration flow" width="720">
-</p>
-
-## 🧪 Test Results
-
-| Test | Result | | Test | Result |
-|---|:-:|---|---|:-:|
-| Per-pixel display | ✅ | | Save config after reboot | ✅ |
-| Digit rendering | ✅ | | Timezone | ✅ |
-| Time display | ✅ | | Time offset | ✅ |
-| NTP sync | ✅ | | Sleep mode | ✅ |
-| Wi-Fi loss | ✅ | | Sleep window past 00:00 | ✅ |
-| Auto reconnect | ✅ | | Animation | ✅ |
-| Wi-Fi config | ✅ | | Reboot | ✅ |
-| Change Internet Wi-Fi | ✅ | | Power loss | ⚠️ config kept; time needs Internet |
-| Change config Wi-Fi | ✅ | | | |
-
-- **Online accuracy:** < ~1 s error
-- **Offline drift:** ~1–2 s/day
-- **Boot:** LED active in < 5 s, NTP sync usually < 30 s after that
-
-## ⚠️ Known Limitations
-
-- No manual time entry — after a power loss without Internet the time is wrong until NTP succeeds
-- Brightness is not configurable yet
-- The font only covers digits and a small set of characters
-- `Timer` and `ConfigController` still carry multiple responsibilities
-
-## 🗺️ Roadmap
-
-- [ ] Task scheduler shown on the display
-- [ ] Weather monitor
-- [ ] Calendar & events
-- [ ] Buzzer / speaker alerts
-- [ ] Brightness control (web UI or time-based)
-- [ ] RTC module or persisted last timestamp for better offline boots
-- [ ] More flexible font system
-- [ ] Split Wi-Fi, NTP, web server and config manager into separate modules
-
-## 📄 Project Report
-
-The full project report (Vietnamese) lives in [`docs/`](docs/):
-
-- [`docs/report.tex`](docs/report.tex) — LaTeX source (build with `xelatex`)
-- [`docs/report.docx`](docs/report.docx) — Word version
-
-<div align="center">
-<br>
-<sub>Made with ❤️ on an ESP32</sub>
-</div>
+Full project report (Vietnamese): [`docs/report.tex`](docs/report.tex) · [`docs/report.docx`](docs/report.docx)
