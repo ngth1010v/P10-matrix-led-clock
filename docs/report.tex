@@ -1,0 +1,535 @@
+% =====================================================================
+%  BÁO CÁO ĐỒ ÁN MÔN HỌC: HỆ THỐNG HIỂN THỊ THÔNG TIN ESP32 + LED P10
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+% Đặt cỡ chữ 13pt cho toàn bộ văn bản
+\AtBeginDocument{\fontsize{13pt}{16.8pt}\selectfont}
+\usepackage{iftex}
+\usepackage{float}
+\usepackage{indentfirst}
+\usepackage{setspace}
+\usepackage{xcolor}
+
+\usepackage{parskip}
+
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+  \usepackage[vietnamese]{babel}
+  \usepackage{mathptmx}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[
+    Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    citecolor=blue,
+    linkcolor=black,   % Giữ màu đen cho mục lục
+    urlcolor=blue
+}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% ---------- Khổ giấy, lề, giãn dòng (chuẩn báo cáo thường dùng) ----------
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\setstretch{1.3}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{1cm}
+\sloppy
+
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{tikz}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage{caption}
+\captionsetup{labelsep=period}
+
+\setlist{itemsep=0pt,topsep=2pt,leftmargin=1.5cm}
+
+% ---------- Định dạng tiêu đề chương / mục ----------
+\titleformat{\chapter}[display]
+  {\centering\bfseries\large}{CHƯƠNG \thechapter}{4pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\bfseries\normalsize}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\bfseries\itshape\normalsize}{\thesubsection.}{0.5em}{}
+
+% ---------- Header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Trường ĐH Công nghệ Thông tin -- ĐHQG-HCM}
+\fancyhead[R]{\small Báo cáo đồ án môn học}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Mục danh sách có tiêu đề in đậm ----------
+\newcommand{\muc}[1]{\textbf{#1:}~}
+
+\begin{document}
+
+% Đặt lại tên các mục (sau \begin{document} để babel không ghi đè)
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+
+% =========================== TRANG BÌA ==============================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=2pt]
+    ([xshift=2cm,yshift=-1.5cm]current page.north west)
+    rectangle ([xshift=-1.5cm,yshift=1.5cm]current page.south east);
+  \draw[line width=0.6pt]
+    ([xshift=2.15cm,yshift=-1.65cm]current page.north west)
+    rectangle ([xshift=-1.65cm,yshift=1.65cm]current page.south east);
+\end{tikzpicture}
+\begin{center}
+\setstretch{1.2}
+{\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\
+{\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN}\\
+{\large\bfseries KHOA KHOA HỌC MÁY TÍNH}\\[2pt]
+\rule{6cm}{0.6pt}\\[1.2cm]
+
+\IfFileExists{images/Logo_UIT.jpg}{%
+  \includegraphics[width=4.2cm]{Logo_UIT.jpg}%
+}{%
+  \fbox{\parbox[c][3.5cm][c]{3.5cm}{\centering LOGO UIT\\\small(images/Logo\_UIT.jpg)}}%
+}\\[1.2cm]
+
+{\Large\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC}\\[4pt]
+{\large NHẬP MÔN LẬP TRÌNH -- IT001}\\[1.4cm]
+
+{\large\bfseries ĐỀ TÀI:}\\[6pt]
+{\LARGE\bfseries THIẾT KẾ VÀ XÂY DỰNG\\[4pt]
+HỆ THỐNG HIỂN THỊ THÔNG TIN\\[4pt]
+SỬ DỤNG ESP32 VÀ LED P10\\[4pt]
+VỚI ĐỒNG BỘ THỜI GIAN QUA INTERNET}\\[2cm]
+
+\begin{tabular}{ll}
+\textbf{Giảng viên hướng dẫn:} & \\[4pt]
+\textbf{Sinh viên thực hiện:}  & Nguyễn Thịnh -- MSSV: 26521929\\[4pt]
+\textbf{Lớp:}                  & IT001.R11.TTNT\\
+\end{tabular}
+
+\vfill
+{\large TP. Hồ Chí Minh, tháng 11 năm 2026}
+\end{center}
+\end{titlepage}
+
+% =========================== MỤC LỤC ================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\tableofcontents
+\thispagestyle{empty}
+
+% =========================== NỘI DUNG ===============================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% --------------------------------------------------------------------
+%  TÓM TẮT
+% --------------------------------------------------------------------
+\chapter*{TÓM TẮT}
+\addcontentsline{toc}{chapter}{TÓM TẮT}
+
+Đề tài ``Thiết kế và xây dựng hệ thống hiển thị thông tin sử dụng ESP32 và LED P10 với đồng bộ thời gian qua Internet'' được thực hiện nhằm xây dựng một hệ thống hiển thị thông tin nhỏ gọn dựa trên vi điều khiển ESP32 và hai module LED ma trận P10.
+
+Hệ thống có khả năng hiển thị thời gian, ngày trong tuần và ngày/tháng trên ma trận LED P10. Thời gian được tự động đồng bộ thông qua Internet sử dụng giao thức NTP (Network Time Protocol), đồng thời hệ thống có khả năng tiếp tục duy trì thời gian bằng bộ định thời cục bộ khi kết nối Internet tạm thời bị mất.
+
+Bên cạnh chức năng đồng hồ, hệ thống được thiết kế với khả năng cấu hình thông qua một mạng Wi-Fi Access Point do ESP32 tạo ra. Người dùng có thể truy cập giao diện web để thiết lập thông tin Wi-Fi Internet, Wi-Fi cấu hình, múi giờ, độ lệch thời gian và khoảng thời gian hoạt động của chế độ ngủ. Các thông tin cấu hình được lưu trữ trong bộ nhớ không mất dữ liệu để có thể sử dụng lại kể cả sau khi thiết bị bị mất nguồn.
+
+Một phần quan trọng của đề tài là tự xây dựng bộ điều khiển LED P10 thay vì sử dụng thư viện điều khiển P10 có sẵn. Bộ điều khiển thực hiện việc dịch dữ liệu, điều khiển tín hiệu CLK, LAT, OE và lựa chọn hàng quét A/B. Hệ thống cũng sử dụng framebuffer và cơ chế double buffering nhằm hạn chế hiện tượng xé hình trong quá trình hiển thị.
+
+Kết quả đạt được là một thiết bị đồng hồ LED có khả năng tự đồng bộ thời gian, cấu hình qua Wi-Fi, hiển thị animation và chuyển sang chế độ ngủ theo khoảng thời gian được thiết lập. Thiết kế phần mềm được chia thành nhiều module độc lập nhằm tạo nền tảng cho việc mở rộng hệ thống thành một thiết bị hiển thị thông tin đa chức năng trong tương lai.
+
+% --------------------------------------------------------------------
+%  CHƯƠNG 1 -- Tổng quan đề tài
+% --------------------------------------------------------------------
+\chapter{Tổng quan đề tài}
+
+\section{Đặt vấn đề}
+
+Trong các hệ thống IoT hiện nay, khả năng kết nối Internet cho phép các thiết bị nhúng không chỉ thực hiện chức năng điều khiển cục bộ mà còn có thể lấy dữ liệu từ các dịch vụ bên ngoài và cung cấp giao diện cấu hình cho người dùng.
+
+ESP32 là một nền tảng phù hợp cho các ứng dụng dạng này nhờ được tích hợp Wi-Fi và nhiều ngoại vi trên một vi điều khiển. Từ nhu cầu xây dựng một thiết bị có khả năng hiển thị thông tin và có thể mở rộng trong tương lai, đề tài lựa chọn ESP32 kết hợp với hai module LED P10.
+
+Thay vì chỉ xây dựng một chiếc đồng hồ đơn giản, hệ thống được thiết kế theo hướng có thể phát triển thành một \textit{mini information monitor}, có khả năng hiển thị thời tiết, lịch, nhiệm vụ hoặc các thông báo trong những phiên bản sau.
+
+Trong quá trình thực hiện, vấn đề kỹ thuật đáng chú ý nhất là điều khiển LED P10. Hệ thống không sử dụng thư viện P10 bên ngoài mà tự xây dựng driver để hiểu và điều khiển trực tiếp quá trình quét LED.
+
+\section{Mục tiêu đề tài}
+
+\begin{itemize}
+  \item Xây dựng thiết bị hiển thị sử dụng ESP32 và hai module LED P10.
+  \item Hiển thị giờ, phút, giây, ngày trong tuần và ngày/tháng.
+  \item Tự động đồng bộ thời gian thông qua Internet bằng NTP.
+  \item Cho phép thiết lập múi giờ và độ lệch thời gian.
+  \item Cho phép cấu hình thiết bị thông qua giao diện web.
+  \item Lưu cấu hình sau khi thiết bị mất nguồn.
+  \item Có chế độ ngủ với nội dung hiển thị đơn giản hơn.
+  \item Xây dựng animation khi thay đổi nội dung.
+  \item Thiết kế phần mềm theo module để thuận tiện mở rộng hệ thống.
+\end{itemize}
+
+\section{Phạm vi đề tài}
+
+Phiên bản hiện tại tập trung vào ba chức năng chính: hiển thị thông tin thời gian, đồng bộ thời gian qua Internet và cấu hình thiết bị thông qua Wi-Fi. Ngoài ra hệ thống có animation và chế độ ngủ.
+
+Các chức năng như lịch, thời tiết, quản lý công việc, cảnh báo bằng âm thanh và hiển thị nhiều loại thông tin khác chưa được triển khai trong phiên bản hiện tại và được xem là hướng phát triển tiếp theo.
+
+\section{Công nghệ và kiến thức sử dụng}
+
+\begin{itemize}
+  \item ESP32
+  \item Arduino framework
+  \item C++
+  \item PlatformIO
+  \item Wi-Fi
+  \item NTP
+  \item HTTP/Web interface
+  \item LittleFS
+  \item ArduinoJson
+  \item FreeRTOS task
+  \item LED matrix P10 HUB12
+  \item Bitmap font
+  \item Framebuffer và double buffering
+\end{itemize}
+
+\section{Cấu trúc hệ thống}
+
+Phần cứng gồm ESP32, hai module P10 màu đỏ, nguồn DC 5\,V -- 2\,A, một nút nhấn cấu hình và dây kết nối. Phần mềm gồm module điều khiển P10, render font, animation, quản lý thời gian, lưu trữ cấu hình và cấu hình Wi-Fi/web server.
+
+% --------------------------------------------------------------------
+%  CHƯƠNG 2 -- Thiết kế hệ thống
+% --------------------------------------------------------------------
+\chapter{Thiết kế hệ thống}
+
+\section{Yêu cầu hệ thống}
+
+\subsection{Yêu cầu chức năng}
+
+\begin{itemize}
+  \item Hiển thị chính xác thời gian.
+  \item Hiển thị ngày và thứ.
+  \item Tự động đồng bộ thời gian.
+  \item Có khả năng kết nối lại Internet.
+  \item Cho phép người dùng thay đổi cấu hình.
+  \item Lưu cấu hình sau khi mất điện.
+  \item Hỗ trợ chế độ ngủ.
+  \item Hiển thị animation khi chuyển đổi nội dung.
+\end{itemize}
+
+\subsection{Yêu cầu phi chức năng}
+
+\begin{itemize}
+  \item Hoạt động ổn định trong thời gian dài.
+  \item Không phụ thuộc vào máy tính sau khi hoàn tất cấu hình.
+  \item Có kiến trúc phần mềm dễ mở rộng.
+  \item Không sử dụng quá nhiều thư viện bên ngoài.
+  \item Có thể bảo trì và thay đổi từng module độc lập.
+\end{itemize}
+
+\section{Kiến trúc tổng thể}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{system_architecture.png}
+\caption{Kiến trúc tổng thể của hệ thống}\label{fig:system_architecture}
+\end{figure}
+
+Hệ thống được xây dựng theo mô hình đơn giản gồm ba thành phần chính: Internet, ESP32 và LED P10.
+
+ESP32 kết nối Internet thông qua Wi-Fi để lấy dữ liệu thời gian từ máy chủ NTP. Sau khi xử lý dữ liệu, ESP32 điều khiển hai module LED P10 được kết nối nối tiếp để hiển thị thông tin lên màn hình.
+
+Ngoài kết nối Internet, ESP32 còn cung cấp một Wi-Fi Access Point phục vụ cấu hình thiết bị. Người dùng có thể kết nối vào Access Point và thiết lập các thông số cần thiết thông qua giao diện web.
+
+\section{Thiết kế phần cứng}
+
+Hệ thống sử dụng hai module P10 màu đỏ, mỗi module có độ phân giải 32~$\times$~16 pixel. Hai module được nối theo chiều ngang tạo thành vùng hiển thị logic 64~$\times$~16 pixel.
+
+\begin{table}[H]
+\centering
+\caption{Kết nối tín hiệu giữa LED P10 và ESP32}\label{tab:pinout}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\centering\arraybackslash}p{4cm}|>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Tín hiệu} & \textbf{ESP32} \\ \hline
+A       & GPIO19 \\ \hline
+B       & GPIO21 \\ \hline
+CLK     & GPIO18 \\ \hline
+LAT/STB & GPIO5  \\ \hline
+R/DATA  & GPIO23 \\ \hline
+OE      & GPIO22 \\ \hline
+\end{tabular}
+\end{table}
+
+Hai module P10 được mắc nối tiếp theo chuỗi dữ liệu. ESP32 và P10 sử dụng nguồn 5\,V bên ngoài và có chung GND. Nút cấu hình được kết nối với GPIO17 và GND.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{hardware_wiring.png}
+\caption{Sơ đồ kết nối phần cứng}\label{fig:hardware_wiring}
+\end{figure}
+
+\section{Thiết kế phần mềm}
+
+Phần mềm được chia thành các module nhằm tách biệt chức năng xử lý thời gian, cấu hình và hiển thị.
+
+\begin{itemize}
+  \item \muc{Main} Điều phối hoạt động chính của hệ thống, xác định nội dung và chế độ hiển thị.
+  \item \muc{Timer} Quản lý thời gian, kết nối Wi-Fi Internet và thực hiện đồng bộ thời gian thông qua NTP.
+  \item \muc{Storer} Lưu trữ các thông tin cấu hình như Wi-Fi, timezone, time offset và sleep mode.
+  \item \muc{ConfigController} Quản lý Wi-Fi Access Point, giao diện web cấu hình và nút kích hoạt chế độ cấu hình.
+  \item \muc{FontRenderer} Chuyển các ký tự cần hiển thị thành dữ liệu bitmap.
+  \item \muc{Animator} Xử lý hiệu ứng chuyển đổi giữa các nội dung hiển thị.
+  \item \muc{P10 Driver} Điều khiển trực tiếp LED P10 thông qua các tín hiệu GPIO.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{data_flow.png}
+\caption{Luồng dữ liệu khái quát}\label{fig:data_flow}
+\end{figure}
+
+Trong đó, Timer cung cấp thông tin thời gian cho Main. Main xác định nội dung cần hiển thị và truyền các ký tự cho Animator. Animator kết hợp với FontRenderer để tạo dữ liệu pixel, sau đó chuyển dữ liệu cho P10 Driver để hiển thị trên LED.
+
+Song song với quá trình trên, ConfigController cho phép người dùng thay đổi cấu hình thông qua Wi-Fi Access Point. Các cấu hình mới được lưu vào Storer để sử dụng trong những lần hoạt động tiếp theo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{software_architecture.png}
+\caption{Kiến trúc phần mềm}\label{fig:software_architecture}
+\end{figure}
+
+\section{Thiết kế cơ chế đồng bộ thời gian}
+
+Hệ thống sử dụng NTP để lấy thời gian chuẩn từ Internet. Khi khởi động, Timer thực hiện kết nối Wi-Fi và tiến hành đồng bộ. Sau đó, hệ thống định kỳ thực hiện đồng bộ lại khoảng mỗi 60 giây. Danh sách máy chủ NTP được sử dụng:
+
+\begin{itemize}
+  \item \texttt{pool.ntp.org}
+  \item \texttt{time.nist.gov}
+  \item \texttt{time.google.com}
+  \item \texttt{0.pool.ntp.org}
+  \item \texttt{1.pool.ntp.org}
+\end{itemize}
+
+Nếu máy chủ hiện tại không phản hồi, hệ thống chuyển sang máy chủ tiếp theo. Sau khi nhận timestamp, hệ thống lưu thời gian dưới dạng Unix timestamp. Múi giờ và độ lệch thời gian cấu hình chỉ được áp dụng khi chuyển timestamp thành thời gian hiển thị.
+
+Khi mất kết nối Internet, local timer tiếp tục tăng timestamp để duy trì thời gian. Tuy nhiên, nếu thiết bị bị mất nguồn và khởi động lại trong khi không có Internet, hệ thống hiện tại chưa có cơ chế nhập thời gian thủ công.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{boot_sync_flow.png}
+\caption{Quy trình khởi động và đồng bộ thời gian}\label{fig:boot_sync_flow}
+\end{figure}
+
+\section{Thiết kế giao diện cấu hình}
+
+ESP32 sử dụng Wi-Fi Station Mode để kết nối Internet và Access Point Mode để cung cấp giao diện cấu hình.
+
+Khi người dùng nhấn nút cấu hình, ESP32 tạo một mạng Wi-Fi riêng. Người dùng kết nối vào mạng này và truy cập địa chỉ \texttt{192.168.4.1}. Giao diện web cho phép thiết lập Wi-Fi Internet, Wi-Fi cấu hình, timezone, time offset và sleep schedule.
+
+Sau khi Commit, cấu hình được lưu bằng Preferences và Access Point được đóng. Timer sẽ nhận cấu hình Wi-Fi mới trong chu kỳ xử lý tiếp theo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{config_web_ui.png}
+\caption{Giao diện cấu hình hệ thống}\label{fig:config_web_ui}
+\end{figure}
+
+\section{Thiết kế chế độ ngủ và hiển thị}
+
+Ở chế độ bình thường, màn hình hiển thị giờ, phút, giây ở kích thước lớn; ba ký tự đầu của thứ ở khu vực phía trên bên phải và ngày/tháng ở phía dưới bên phải.
+
+Ở chế độ ngủ, hệ thống giảm lượng thông tin hiển thị và chỉ giữ đồng hồ nhỏ ở khu vực phía dưới bên trái. Chế độ ngủ không giảm độ sáng LED mà chủ yếu giảm lượng thông tin và thay đổi cách trình bày.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{layout_normal_mode.png}
+  \captionof{figure}{Bố cục Normal Mode}\label{fig:layout_normal_mode}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{layout_sleep_mode.png}
+  \captionof{figure}{Bố cục Sleep Mode}\label{fig:layout_sleep_mode}
+\end{minipage}
+\end{figure}
+
+Khoảng thời gian ngủ có thể vượt qua 00:00, ví dụ 22:00:00~$\rightarrow$~06:00:00. Hệ thống xử lý riêng trường hợp khoảng thời gian qua ngày.
+
+% --------------------------------------------------------------------
+%  CHƯƠNG 3 -- Triển khai và kiểm thử
+% --------------------------------------------------------------------
+\chapter{Triển khai và kiểm thử}
+
+\section{Môi trường phát triển}
+
+Phần mềm được viết bằng C++ trên Arduino framework và sử dụng PlatformIO làm môi trường build và upload.
+
+Các thư viện chính gồm ESPAsyncWebServer và ArduinoJson. Ngoài ra hệ thống sử dụng các API của Arduino ESP32 và FreeRTOS được tích hợp trong nền tảng ESP32.
+
+\section{Triển khai điều khiển LED P10}
+
+Đây là phần có nhiều vấn đề kỹ thuật nhất trong quá trình thực hiện. Driver được tự xây dựng bằng các lệnh GPIO của ESP32 thay vì sử dụng thư viện P10 bên ngoài.
+
+Quá trình cập nhật một hàng gồm các bước:
+\begin{enumerate}
+  \item Tắt output bằng OE.
+  \item Đưa dữ liệu lên DATA.
+  \item Tạo xung CLK để dịch dữ liệu.
+  \item Tạo xung LAT để chốt dữ liệu.
+  \item Chọn hàng thông qua A/B.
+  \item Bật OE.
+  \item Duy trì LED sáng trong khoảng thời gian thiết lập.
+  \item Tắt OE và chuyển sang hàng tiếp theo.
+\end{enumerate}
+
+P10 sử dụng cơ chế quét 1/4, do đó A và B được sử dụng để lựa chọn một trong bốn nhóm hàng. Framebuffer logic có kích thước 64~$\times$~16 bit, tương đương 128 byte.
+
+Driver sử dụng thêm bộ đệm vật lý và double buffering để tách quá trình cập nhật nội dung khỏi quá trình refresh LED.
+
+Một trong những khó khăn lớn nhất là ánh xạ tọa độ $(x, y)$ trên framebuffer sang vị trí bit thực tế trong dữ liệu truyền tới P10. Việc kiểm tra từng pixel được sử dụng để xác nhận ánh xạ trước khi triển khai font và giao diện hoàn chỉnh.
+
+\section{Triển khai bộ định thời và NTP}
+
+Trong trường hợp Internet bị mất, local timer tiếp tục duy trì thời gian giữa các lần đồng bộ. Qua kiểm thử, sau khi điều chỉnh cơ chế timer, sai số khi thiết bị có Internet được duy trì dưới khoảng 1 giây. Khi chạy offline trong khoảng một ngày, sai số quan sát được khoảng 1 đến 2 giây/ngày.
+
+\section{Triển khai hệ thống Wi-Fi và cấu hình}
+
+Cơ chế này cho phép thay đổi cấu hình mà không cần sửa firmware hoặc kết nối ESP32 với máy tính.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{config_flow.png}
+\caption{Quy trình cấu hình thiết bị qua Wi-Fi Access Point}\label{fig:config_flow}
+\end{figure}
+
+\section{Triển khai hiển thị và animation}
+
+Font được xây dựng dưới dạng bitmap. Phiên bản hiện tại chỉ hỗ trợ các chữ số, một số ký tự tiếng Anh cần thiết, dấu `\texttt{:}' và `\texttt{/}'. Hai kích thước font được sử dụng: font lớn cao 9 pixel và font nhỏ cao 5 pixel.
+
+Animator thực hiện chuyển đổi giữa ký tự cũ và ký tự mới, tạo hiệu ứng chuyển tiếp khi thời gian hoặc nội dung thay đổi.
+
+\section{Cấu trúc chương trình}
+
+Chương trình được chia thành các thành phần độc lập nhằm giảm sự phụ thuộc giữa phần cứng, hiển thị, thời gian và cấu hình. Các task nhỏ được sử dụng cho kết nối Wi-Fi và đồng bộ thời gian, duy trì Access Point, kiểm tra nút cấu hình và xử lý animation.
+
+\texttt{main.cpp} đóng vai trò điều phối. Chương trình chính xác định chế độ hiển thị hiện tại và yêu cầu các module tương ứng tạo nội dung.
+
+\section{Kiểm thử hệ thống}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả kiểm thử hệ thống}\label{tab:test_results}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|>{\raggedright}p{6cm}|>{\raggedright\arraybackslash}p{6cm}|}
+\hline
+\textbf{STT} & \textbf{Nội dung kiểm thử} & \textbf{Kết quả} \\ \hline
+1  & Hiển thị từng pixel       & Đạt \\ \hline
+2  & Hiển thị số               & Đạt \\ \hline
+3  & Hiển thị thời gian        & Đạt \\ \hline
+4  & Đồng bộ NTP               & Đạt \\ \hline
+5  & Mất Wi-Fi                 & Đạt \\ \hline
+6  & Tự kết nối lại            & Đạt \\ \hline
+7  & Cấu hình Wi-Fi            & Đạt \\ \hline
+8  & Thay đổi Wi-Fi Internet   & Đạt \\ \hline
+9  & Thay đổi Wi-Fi cấu hình   & Đạt \\ \hline
+10 & Lưu cấu hình sau reboot   & Đạt \\ \hline
+11 & Timezone                  & Đạt \\ \hline
+12 & Time offset               & Đạt \\ \hline
+13 & Sleep mode                & Đạt \\ \hline
+14 & Sleep qua 00:00           & Đạt \\ \hline
+15 & Animation                 & Đạt \\ \hline
+16 & Reboot                    & Đạt \\ \hline
+17 & Mất nguồn                 & Đạt ở mức cấu hình; hạn chế khi không có Internet \\ \hline
+\end{tabular}
+\end{table}
+
+Kết quả kiểm thử thời gian: khi có Internet, sai số quan sát được nhỏ hơn khoảng 1 giây. Khi mất Internet, local timer tiếp tục hoạt động. Sai số offline quan sát được khoảng 1,2 giây/ngày.
+
+Khi khởi động, LED bắt đầu hoạt động trong vòng dưới 5 giây. Nếu Wi-Fi đã được cấu hình và kết nối thuận lợi, đồng bộ thường hoàn thành trong vòng dưới 30 giây sau khi LED hoạt động. Với lần kết nối Wi-Fi đầu tiên, thời gian có thể kéo dài khoảng 3--10 phút tùy quá trình kết nối.
+
+Sau khoảng 4 giờ hoạt động liên tục, không quan sát thấy hiện tượng nóng bất thường. Trong quá trình kiểm thử P10, một số LED có hiện tượng phát sáng rất nhẹ khi đáng lẽ phải tắt và flicker nhẹ có thể quan sát ở khoảng cách rất gần. Hiện tượng này giảm đáng kể khi sử dụng lớp tán sáng. Một bóng LED tại khu vực giữa lệch phải của panel hiện không hoạt động nhưng không nằm trong layout hiển thị.
+
+\section{Kết quả đạt được}
+
+\begin{itemize}
+  \item Hiển thị giờ, phút, giây, thứ và ngày/tháng.
+  \item Kết nối Wi-Fi Internet và đồng bộ NTP.
+  \item Tự kết nối lại và duy trì thời gian cục bộ khi mất Internet.
+  \item Cấu hình qua Web configuration và Wi-Fi AP.
+  \item Thiết lập timezone, time offset và sleep schedule.
+  \item Lưu cấu hình qua Preferences.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{product_1.jpg}\hfill
+\includegraphics[width=0.48\textwidth]{product_2.jpg}
+\caption{Sản phẩm hoàn thiện}\label{fig:product}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{product_normal_mode.jpg}
+\caption{Chế độ hiển thị bình thường}\label{fig:product_normal_mode}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{product_sleep_mode.jpg}
+\caption{Chế độ ngủ}\label{fig:product_sleep_mode}
+\end{figure}
+
+\section{Hạn chế}
+
+\begin{itemize}
+  \item \muc{Phụ thuộc Internet khi khởi động} Nếu thiết bị mất nguồn và khởi động lại khi không có Internet, hệ thống chưa có phương pháp nhập thời gian thủ công. Timestamp có thể không phản ánh thời gian thực tế cho đến khi đồng bộ thành công.
+  \item \muc{Độ sáng chưa cấu hình được} Hiện tại chưa tìm ra phương pháp để hiệu chỉnh độ sáng LED chủ động một cách hiệu quả, người dùng chưa thể thay đổi độ sáng trực tiếp từ giao diện web.
+  \item \muc{Font còn hạn chế} Font hiện tại chỉ hỗ trợ tập ký tự cần thiết cho phiên bản đồng hồ, chưa có hệ thống font tổng quát.
+  \item \muc{Chức năng information monitor chưa hoàn thiện} Phiên bản hiện tại chủ yếu vẫn là đồng hồ tự động đồng bộ thời gian. Task scheduler, calendar, weather và notification chưa được triển khai.
+  \item \muc{Kiến trúc module vẫn có thể cải thiện} Timer hiện đảm nhiệm cả kết nối Internet và NTP, trong khi ConfigController xử lý cả web server và nút cấu hình. Các trách nhiệm này có thể tiếp tục được tách nhỏ.
+\end{itemize}
+
+% --------------------------------------------------------------------
+%  CHƯƠNG 4 -- Kết luận và hướng phát triển
+% --------------------------------------------------------------------
+\chapter{Kết luận và hướng phát triển}
+
+\section{Kết luận}
+
+Đề tài đã xây dựng thành công một hệ thống hiển thị thông tin sử dụng ESP32 và LED P10, trong đó chức năng chính là hiển thị thời gian và tự động đồng bộ thời gian qua Internet.
+
+Điểm quan trọng của đề tài không chỉ nằm ở việc tạo ra một chiếc đồng hồ mà còn ở quá trình tự thiết kế nhiều thành phần của hệ thống. Đặc biệt, bộ điều khiển P10 được xây dựng trực tiếp thay vì sử dụng thư viện điều khiển có sẵn. Qua đó, đề tài đã giải quyết các vấn đề về quét LED, ánh xạ framebuffer, điều khiển tín hiệu và duy trì tốc độ refresh.
+
+Hệ thống cũng xây dựng được cơ chế cấu hình thông qua Wi-Fi. Người dùng có thể kết nối vào Access Point của ESP32 và thiết lập các thông số mà không cần chỉnh sửa trực tiếp chương trình.
+
+Qua quá trình thực hiện, các mục tiêu chính gồm hiển thị thông tin, đồng bộ Internet, cấu hình Wi-Fi, lưu cấu hình, animation và sleep mode đều đã được triển khai.
+
+Đề tài đồng thời giúp củng cố kiến thức về lập trình C++, vi điều khiển ESP32, giao tiếp GPIO, mạng Wi-Fi, NTP, web server, quản lý bộ nhớ và lập trình đa nhiệm trên hệ thống nhúng.
+
+\section{Hướng phát triển}
+
+\begin{itemize}
+  \item \muc{Task Scheduler} Cho phép người dùng tạo các nhiệm vụ và hiển thị chúng trên LED.
+  \item \muc{Weather Monitor} ESP32 lấy dữ liệu thời tiết từ Internet và hiển thị nhiệt độ, độ ẩm, tình trạng thời tiết và dự báo.
+  \item \muc{Calendar} Hiển thị lịch và các sự kiện quan trọng.
+  \item \muc{Alert} Thêm buzzer hoặc speaker để phát âm thanh khi xảy ra sự kiện.
+  \item \muc{Điều chỉnh độ sáng} Cho phép người dùng cấu hình brightness từ giao diện web hoặc tự động thay đổi theo thời gian trong ngày.
+  \item \muc{Cải thiện khả năng offline} Có thể bổ sung RTC hoặc lưu timestamp cuối cùng vào bộ nhớ để giảm phụ thuộc Internet sau khi thiết bị khởi động lại.
+  \item \muc{Cải thiện font} Xây dựng hệ thống font linh hoạt hơn, hỗ trợ nhiều ký tự và nhiều kích thước.
+  \item \muc{Cải thiện kiến trúc phần mềm} Tách riêng Wi-Fi, NTP, web server và configuration manager để mỗi module có trách nhiệm rõ ràng.
+\end{itemize}
+
+Về lâu dài, mục tiêu của hệ thống là trở thành một thiết bị hiển thị thông tin nhỏ gọn có khả năng lấy dữ liệu từ Internet, xử lý và trình bày trực tiếp trên LED matrix.
+
+\end{document}
