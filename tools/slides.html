@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!-- Mở trực tiếp để xem tất cả slide; slides.html#s3 chỉ hiện slide 3 (build_slides.py dùng cách này để chụp). -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hệ thống hiển thị thông tin sử dụng ESP32 và LED P10</title>
+<style>
+:root { --bg:#fbfaf8; --cell:#fbe9d9; --head:#f4d2b2; --ink:#15191d; --soft:#414b54; --line:#b4bec6; --red:#b8120c; --accent:#c23a2e; --panel:#17110f; --unlit:#3b2c29; --lit:#ff3a22; }
+* { box-sizing:border-box; margin:0; }
+body { background:var(--bg); color:var(--ink); font:34px/1.32 "Times New Roman",serif; }
+section { position:relative; width:1920px; height:1080px; padding:64px 100px 104px; overflow:hidden; background:var(--bg); display:flex; flex-direction:column; }
+body:has(section:target) section:not(:target) { display:none; }
+footer { position:absolute; left:100px; right:100px; bottom:0; height:78px; border-top:2px solid var(--head); display:flex; align-items:center; justify-content:space-between; font-size:26px; color:var(--soft); }
+h1,h2,h3 { font-weight:700; line-height:1.2; }
+h2 { font-size:58px; margin-bottom:36px; }
+h3 { font-size:36px; margin-bottom:8px; }
+p,li,h1 { text-wrap:pretty; }
+code { font:600 .86em Consolas,monospace; }
+img { display:block; }
+figcaption, caption { margin-top:14px; font-size:30px; font-style:italic; text-align:center; color:var(--soft); }
+.cells { display:grid; grid-auto-columns:1fr; grid-auto-flow:column; gap:28px; margin-top:32px; }
+.cells.stack { grid-auto-flow:row; grid-auto-rows:1fr; margin-top:0; }
+.cell { background:var(--cell); padding:22px 28px; border-radius:12px; }
+.cell h3 { color:var(--accent); }
+.stack .cell { align-content:center; }
+.stat b { display:block; font-size:62px; line-height:1.15; color:var(--accent); }
+.split { display:grid; gap:60px; flex:1; min-height:0; align-items:center; }
+/* 1 */
+#s1 { justify-content:center; padding-top:184px; }
+#s1 figure { margin-top:-120px; }
+#s1 .split { flex:none; grid-template-columns:940px 1fr; gap:80px; }
+#s1 .org { position:absolute; left:100px; top:64px; }
+#s1 h1 { font-size:62px; margin-bottom:40px; text-wrap:balance; }
+.org { display:flex; align-items:center; gap:28px; } .org p { white-space:nowrap; } .org img { height:120px; mix-blend-mode:multiply; }
+.info td { padding:3px 36px 3px 0; }
+.qr { position:relative; } .qr img { width:100%; image-rendering:pixelated; }
+.qr svg { position:absolute; inset:0; margin:auto; width:22%; padding:1.6%; background:var(--bg); border-radius:50%; }
+#sim { background:var(--panel); padding:16px; } #sim svg { display:block; }
+/* 2, 5, 6: khối cuối nằm sát footer */
+#s2 .cells, #s6 .cells, #s5 figure:last-of-type { margin-top:auto; }
+/* 3 */
+.data { border-collapse:collapse; width:100%; font-size:30px; }
+.data caption { caption-side:bottom; margin:0; padding-top:10px; }
+.data th { background:var(--head); text-align:left; } .data td { background:var(--cell); }
+.data tr { border-bottom:2px solid var(--bg); } .data th,.data td { padding:5px 16px; } .data :is(th,td):last-child { text-align:center; width:150px; white-space:nowrap; }
+#s4 .cell { position:absolute; left:1120px; top:215px; width:600px; font-size:32px; } #s4 h3 { margin-bottom:2px; } #s4 p+h3 { margin-top:16px; }
+/* 5, 6 */
+.scan { display:grid; grid-template-columns:340px 340px 840px; justify-content:center; gap:10px 28px; }
+.scan > div:last-child { grid-area:1/3/3/4; margin-left:40px; }
+.film { display:grid; grid-template-columns:repeat(5,250px); justify-content:center; gap:56px; }
+.scan svg,.film svg { width:100%; display:block; background:var(--panel); }
+.sub { font-size:28px; font-style:italic; text-align:center; margin-top:6px; }
+/* 9 */
+.shots img { width:100%; object-fit:cover; }
+/* 10 */
+#s10 .split { grid-template-columns:880px 1fr; align-items:stretch; gap:60px; }
+#s10 .org { font-size:29px; gap:22px; } #s10 .org img { height:104px; }
+#s10 ul { padding-left:1.1em; }
+</style>
+</head>
+<body>
+
+<section id="s1">
+  <div class="org"><img src="../docs/images/Logo_UIT.jpg" alt="Logo UIT"><p>Trường Đại học Công nghệ Thông tin, ĐHQG-HCM<br><b>Khoa Khoa học Máy tính</b></p></div>
+  <div class="split">
+    <div>
+      <h1>Thiết kế và xây dựng hệ thống hiển thị thông tin sử dụng ESP32 và LED P10 với đồng bộ thời gian qua Internet</h1>
+      <table class="info">
+        <tr><td>Môn học:</td><td>Nhập môn lập trình (IT001)</td></tr>
+        <tr><td>Giảng viên hướng dẫn:</td><td><b>Đỗ Văn Tiến</b></td></tr>
+        <tr><td>Sinh viên thực hiện:</td><td><b>Nguyễn Thịnh</b>, MSSV 26521929</td></tr>
+        <tr><td>Lớp:</td><td>IT001.R11.TTNT</td></tr>
+      </table>
+    </div>
+    <div>
+      <figure><div id="sim"></div><figcaption>Mô phỏng nội dung hiển thị trên LED P10</figcaption></figure>
+
+    </div>
+  </div>
+  <div class="qr" style="position:absolute;right:100px;bottom:104px;width:240px"><img src="qr_github.png" alt="Mã QR đến mã nguồn trên GitHub"><svg viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></div>
+</section>
+
+<section id="s2">
+  <h2>Mục tiêu đề tài</h2>
+  <figure><img src="../docs/images/layout_normal_mode.png" alt="Bố cục màn hình" style="width:1560px;margin:auto">
+    <figcaption>Bố cục hiển thị 64 × 16 điểm ảnh gồm thời gian, thứ và ngày/tháng</figcaption></figure>
+  <div class="cells">
+    <div class="cell"><h3>Đồng bộ thời gian</h3><p>Tự động lấy thời gian chuẩn qua NTP và duy trì khi mất kết nối.</p></div>
+    <div class="cell"><h3>Cấu hình qua web</h3><p>Thiết lập Wi-Fi, múi giờ và chế độ ngủ mà không cần nạp lại firmware.</p></div>
+    <div class="cell"><h3>Tự xây dựng driver</h3><p>Điều khiển trực tiếp LED P10, không sử dụng thư viện P10 có sẵn.</p></div>
+  </div>
+</section>
+
+<section id="s3">
+  <h2>Thiết kế phần cứng</h2>
+  <div class="split" style="grid-template-columns:1000px 1fr">
+    <figure><img src="../docs/images/hardware_wiring.png" alt="Sơ đồ nối dây" style="width:1000px;object-view-box:inset(3% 0 0 0)">
+      <figcaption>Sơ đồ kết nối phần cứng, ESP32 và P10 chung nguồn 5 V và GND</figcaption></figure>
+    <div>
+      <table class="data" style="margin-bottom:28px"><caption>Linh kiện</caption>
+        <tr><th>Linh kiện</th><th>Số lượng</th></tr>
+        <tr><td>Bo mạch phát triển ESP32</td><td>1</td></tr>
+        <tr><td>Module LED P10 đỏ, 32 × 16</td><td>2</td></tr>
+        <tr><td>Nguồn DC 5 V – 2 A</td><td>1</td></tr>
+        <tr><td>Nút nhấn cấu hình</td><td>1</td></tr>
+      </table>
+      <table class="data"><caption>Chân tín hiệu</caption>
+        <tr><th>Tín hiệu</th><th>GPIO</th></tr>
+        <tr><td>A, B (chọn hàng quét)</td><td>19, 21</td></tr>
+        <tr><td>R/DATA (dữ liệu)</td><td>23</td></tr>
+        <tr><td>CLK (xung nhịp)</td><td>18</td></tr>
+        <tr><td>LAT/STB (chốt dữ liệu)</td><td>5</td></tr>
+        <tr><td>OE (cho phép xuất)</td><td>22</td></tr>
+        <tr><td>Nút cấu hình</td><td>17</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <h2>Kiến trúc phần mềm với 7 module chính</h2>
+  <figure style="position:relative"><svg width="1720" height="710" viewBox="0 0 1720 710" id="arch"></svg>
+    <div class="cell">
+      <h3>Tính độc lập</h3><p>Mỗi module đảm nhiệm một nhóm chức năng.</p>
+      <h3>Khả năng mở rộng</h3><p>Nội dung mới tái sử dụng được phần hiển thị.</p>
+      <h3>Đa nhiệm</h3><p>Quét LED, animation và NTP chạy trên các task FreeRTOS riêng.</p>
+    </div>
+    <figcaption>Quan hệ giữa 7 module chính; các thành phần phụ trợ trong mã nguồn được lược bỏ</figcaption></figure>
+</section>
+
+<section id="s5">
+  <h2>Bộ điều khiển LED P10 theo cơ chế quét 1/4</h2>
+  <figure><div class="scan" id="scan"></div><figcaption>Bốn nhóm hàng được quét luân phiên và hình ảnh mắt người cảm nhận</figcaption></figure>
+  <figure><svg width="1720" height="178" viewBox="0 0 1720 178" id="flow"></svg><figcaption style="margin-top:6px">Quy trình quét một nhóm hàng</figcaption></figure>
+</section>
+
+<section id="s6">
+  <h2>Hiển thị ký tự và hiệu ứng chuyển tiếp</h2>
+  <figure><div class="film" id="film"></div><figcaption>Quá trình chuyển từ chữ số 5 sang chữ số 6 trong 500 ms</figcaption></figure>
+  <div class="cells">
+    <div class="cell"><h3>Font bitmap</h3><p>Hai kích thước font tự thiết kế, cao 9 và 5 điểm ảnh.</p></div>
+    <div class="cell"><h3>Nội suy Bézier</h3><p>Tốc độ chậm ở hai đầu và nhanh ở giữa quá trình chuyển.</p></div>
+    <div class="cell"><h3>Double buffering</h3><p>Tách việc cập nhật khỏi việc quét LED, hạn chế xé hình.</p></div>
+  </div>
+</section>
+
+<section id="s7">
+  <h2>Cơ chế đồng bộ thời gian</h2>
+  <figure style="margin-top:20px"><svg width="1720" height="460" viewBox="0 0 1720 460" id="ntp"></svg><figcaption>Quy trình đồng bộ thời gian qua NTP</figcaption></figure>
+  <div class="cells" style="margin-top:44px">
+    <div class="cell stat"><b>&lt; 1 giây</b><p>Sai số khi có kết nối Internet</p></div>
+    <div class="cell stat"><b>1–2 giây/ngày</b><p>Sai số khi hoạt động ngoại tuyến</p></div>
+    <div class="cell stat"><b>5 máy chủ</b><p>NTP được cấu hình trong hệ thống</p></div>
+  </div>
+</section>
+
+<section id="s8">
+  <div class="split" style="grid-template-columns:1fr 574px;align-items:start">
+    <div style="height:850px;display:flex;flex-direction:column"><h2>Cấu hình thiết bị qua giao diện web</h2>
+    <div class="cells stack" style="flex:1;gap:20px">
+      <div class="cell"><h3>Bước 1: Kích hoạt</h3><p>Nhấn nút cấu hình để ESP32 khởi tạo Wi-Fi Access Point.</p></div>
+      <div class="cell"><h3>Bước 2: Truy cập</h3><p>Kết nối vào Access Point và mở địa chỉ <code>192.168.4.1</code>.</p></div>
+      <div class="cell"><h3>Bước 3: Thiết lập</h3><p>Nhập thông tin Wi-Fi, múi giờ, độ lệch thời gian và lịch ngủ.</p></div>
+      <div class="cell"><h3>Bước 4: Lưu trữ</h3><p>Cấu hình được lưu bằng Preferences và duy trì khi mất nguồn.</p></div>
+    </div></div>
+    <figure><img src="../docs/images/config_web_ui.png" alt="Trang web cấu hình" style="height:850px;width:574px;object-fit:fill;object-view-box:inset(70px 710px 54px 714px)"><figcaption>Giao diện cấu hình hệ thống</figcaption></figure>
+  </div>
+</section>
+
+<section id="s9">
+  <h2>Kết quả thực nghiệm</h2>
+  <div style="display:grid;grid-template-columns:500px 1fr;gap:60px">
+    <div class="cells stack" style="height:752px">
+      <div class="cell stat"><b>16/17</b><p>Hạng mục kiểm thử đạt, hạng mục mất nguồn đạt một phần</p></div>
+      <div class="cell stat"><b>&lt; 5 giây</b><p>Thời gian từ khi khởi động đến khi LED hoạt động</p></div>
+      <div class="cell stat"><b>4 giờ</b><p>Hoạt động liên tục, không ghi nhận nóng bất thường</p></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 28px" class="shots">
+      <figure style="grid-column:1/3"><img src="../docs/images/product_normal_mode.jpg" alt="Chế độ thường" style="height:388px;object-position:50% 45%"><figcaption>Chế độ hiển thị bình thường</figcaption></figure>
+      <figure><img src="../docs/images/product_sleep_mode.jpg" alt="Chế độ ngủ" style="height:290px"><figcaption>Chế độ ngủ</figcaption></figure>
+      <figure><img src="../docs/images/product_1.jpg" alt="Mặt sau đồng hồ" style="height:290px"><figcaption>Mặt sau của đồng hồ</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="s10">
+  <div class="split">
+    <div style="display:flex;flex-direction:column;justify-content:space-between">
+      <div class="org"><img src="../docs/images/Logo_UIT.jpg" alt="Logo UIT"><p>Trường Đại học Công nghệ Thông tin, ĐHQG-HCM<br><b>Khoa Khoa học Máy tính</b></p></div>
+      <div><p style="font-size:68px;font-weight:700;line-height:1.15;margin-bottom:16px">Trân trọng cảm ơn!</p><p>Cảm ơn thầy cô và các bạn đã lắng nghe.</p></div>
+      <div class="qr" style="width:240px"><img src="qr_github.png" alt="Mã QR đến mã nguồn trên GitHub"><svg viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></div>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <h2>Tóm tắt</h2>
+      <div class="cells stack" style="flex:1;gap:24px">
+        <div class="cell"><h3>Kết quả đạt được</h3><ul><li>Đồng bộ NTP và duy trì thời gian khi mất mạng</li><li>Tự xây dựng driver P10, font và animation</li><li>Cấu hình qua web, hỗ trợ chế độ ngủ</li></ul></div>
+        <div class="cell"><h3>Hạn chế</h3><ul><li>Phụ thuộc Internet khi khởi động lại</li><li>Chưa hỗ trợ điều chỉnh độ sáng</li><li>Bộ ký tự của font còn giới hạn</li></ul></div>
+        <div class="cell"><h3>Hướng phát triển</h3><ul><li>Bổ sung RTC để giữ thời gian khi mất nguồn</li><li>Điều chỉnh độ sáng từ giao diện web</li><li>Hiển thị thời tiết, lịch và nhiệm vụ</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// Bitmap font lớn, chép từ src/display/FontRenderer.cpp
+const G = {
+  0:'11111/10001/10001/10001/10001/10001/10001/10001/11111', 1:'11100/00100/00100/00100/00100/00100/00100/00100/11111',
+  2:'11111/00001/00001/00001/11111/10000/10000/10000/11111', 5:'11111/10000/10000/10000/11111/00001/00001/00001/11111',
+  6:'11111/10000/10000/10000/11111/10001/10001/10001/11111', ':':'0/0/1/0/0/0/1/0/0' };
+// Font nhỏ, cùng nguồn
+const M = { F:'111/100/111/100/100', R:'110/101/110/101/101', I:'111/010/010/010/111', 0:'111/101/101/101/111', 1:'110/010/010/010/111', 9:'111/101/111/001/111', '/':'01/01/11/10/10' };
+G[7] = '11111/00001/00001/00001/00001/00001/00001/00001/00001';
+const on = (c,x,y) => (G[c].split('/')[y]||'')[x] === '1';
+const $ = id => document.getElementById(id);
+const dots = (w,h,lit,bg='') => `<svg viewBox="-.3 -.3 ${w+.6} ${h+.6}">${bg}` + Array.from({length:w*h},(_,i)=>{
+  const x=i%w,y=i/w|0; return `<circle cx="${x+.5}" cy="${y+.5}" r=".4" fill="var(--${lit(x,y)?'lit':'unlit'})"/>`}).join('') + '</svg>';
+
+// Đánh số: tiêu đề, mục con trong ô, hình, bảng, trang
+const number = (sel, label) => document.querySelectorAll(sel).forEach((e,i) => e.prepend(label(i+1)));
+number('h2', i => i + '. ');
+document.querySelectorAll('section').forEach((s,i) => {
+  [...s.querySelectorAll('.cell h3')].filter(h => !h.textContent.startsWith('Bước')).forEach((h,j) => h.prepend(`${i}.${j+1}. `));
+  s.insertAdjacentHTML('beforeend', `<footer><span>Hệ thống hiển thị thông tin ESP32 và LED P10</span><span>${i ? i+1 : ''}</span></footer>`);
+});
+number('figcaption', i => `Hình ${i}. `);
+number('caption', i => `Bảng ${i}. `);
+
+// Slide 1: tọa độ ký tự theo Normal Mode trong src/main.cpp
+const big = [['1',0],['5',6],[':',13],['0',16],['2',22],[':',29],['0',32],['7',38]];
+const mini = [['F',53,0],['R',57,0],['I',61,0],['1',46,11],['1',50,11],['/',54,11],['0',57,11],['9',61,11]];
+$('sim').innerHTML = dots(64,16,(x,y) => big.some(([c,x0]) => on(c,x-x0,y)) || mini.some(([c,x0,y0]) => (M[c].split('/')[y-y0]||'')[x-x0]==='1'));
+
+// Slide 5: hàng y thuộc nhóm quét y % 4 (P10Driver::BufferPosToDisplayPos)
+const text = [['1',2],['5',8],[':',15],['0',18],['2',24]], pix = (x,y) => text.some(([c,x0]) => on(c,x-x0,y-3));
+$('scan').innerHTML = [0,1,2,3,4].map(k => {
+  const band = k<4 ? [0,4,8,12].map(r=>`<rect x="-.3" y="${r+k}" width="32.6" height="1" fill="#6b4a44"/>`).join('') : '';
+  return `<div>${dots(32,16,(x,y)=>pix(x,y)&&(k==4||y%4==k),band)}<p class="sub">${k<4?`BA = ${k>>1}${k&1}: hàng ${[k,k+4,k+8,k+12].join(', ')}`:'Hình ảnh cảm nhận: 16 hàng'}</p></div>`}).join('');
+
+// Slide 6: cùng công thức với Animator::processBatch, bezier(.5,0,.5,1), quãng đường 9 + 1
+const ease = p => { let lo=0,hi=1,t; for(let i=0;i<30;i++){ t=(lo+hi)/2; 1.5*(1-t)*t+t**3 < p ? lo=t : hi=t } return 3*(1-t)*t*t+t**3 };
+$('film').innerHTML = [0,175,250,325,500].map(ms => { const s=Math.round(ease(ms/500)*10);
+  return `<div>${dots(7,11,(x,y)=>y>0&&y<10&&(on('5',x-1,y-1-s)||on('6',x-1,y-1-s+10)))}<p class="sub">t = ${ms} ms</p></div>`}).join('');
+
+// Sơ đồ khối
+const box = (x,y,w,h,t,s='',c='#fff',f='var(--ink)') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}" stroke="${c=='#fff'?'var(--ink)':c}" stroke-width="3"/>
+  <text x="${x+w/2}" y="${y+h/2+(s?-8:12)}" text-anchor="middle" font-size="37" font-weight="600" fill="${f}">${t}</text>` + (s?`<text x="${x+w/2}" y="${y+h/2+32}" text-anchor="middle" font-size="29" fill="${f}">${s}</text>`:'');
+const arrow = (d,t='',x=0,y=0,a='middle') => `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3" marker-end="url(#a)"/><text x="${x}" y="${y}" text-anchor="${a}" font-size="29" fill="var(--soft)">${t}</text>`;
+// Mỗi sơ đồ có marker riêng: marker nằm trong slide bị ẩn thì không vẽ được
+const defs = id => '<defs><marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>';
+$('arch').innerHTML = defs('a') +
+  box(2,10,270,130,'Timer','Wi-Fi, NTP') + box(364,10,270,130,'Main','điều phối') + box(726,10,270,130,'Animator','hiệu ứng') + box(1088,10,270,130,'P10Driver','quét LED','var(--red)','#fff') + box(1450,10,268,130,'LED P10','64 × 16','var(--panel)','#fff') +
+  arrow('M272 75H360','giờ',316,58) + arrow('M634 75H722','ký tự',678,58) + arrow('M996 75H1084','pixel',1040,58) + arrow('M1358 75H1446','GPIO',1402,58) +
+  box(2,290,632,130,'Storer','lưu trữ cấu hình không mất khi mất nguồn') + arrow('M137 290V146','Wi-Fi, múi giờ',155,225,'start') + arrow('M499 290V146','giờ ngủ',517,225,'start') +
+  box(726,290,270,130,'FontRenderer','font bitmap') + arrow('M861 290V146','bitmap',879,225,'start') +
+  box(2,570,632,130,'ConfigController','giao diện web, Access Point, nút cấu hình') + arrow('M318 570V426','cấu hình mới',336,505,'start');
+$('flow').innerHTML = defs('c') + (
+  [['Tắt ngõ ra','OE'],['Dịch 256 bit','DATA, CLK'],['Chốt dữ liệu','LAT'],['Chọn nhóm hàng','A, B'],['Bật LED 1 ms','OE']].map(([t,n],i) => box(2+i*356,2,292,112,t,n) + (i<4 ? arrow(`M${294+i*356} 58H${354+i*356}`) : '')).join('') +
+  arrow('M1572 114V160H148V120','chuyển sang nhóm hàng kế tiếp',860,148)).replaceAll('#a)', '#c)');
+$('ntp').innerHTML = defs('b') + (
+  box(2,60,300,130,'Chu kỳ 60 giây','và khi khởi động') + arrow('M302 125H400') + box(404,60,320,130,'Có Internet?') +
+  arrow('M724 125H842','có',780,108) + box(846,60,390,130,'Truy vấn NTP','thử lần lượt các máy chủ') + arrow('M1236 125H1354','hợp lệ',1292,108) + box(1358,60,360,130,'Cập nhật thời gian','theo Internet','var(--red)','#fff') +
+  arrow('M564 190V385H1354','không',582,290,'start') + arrow('M1041 190V381','tất cả đều lỗi',1059,290,'start') + box(1358,320,360,130,'Duy trì thời gian','bằng bộ định thời cục bộ')).replaceAll('#a)', '#b)');
+</script>
+</body>
+</html>
