@@ -52,10 +52,12 @@ figcaption, caption { margin-top:14px; font-size:30px; font-style:italic; text-a
 .sub { font-size:28px; font-style:italic; text-align:center; margin-top:6px; }
 /* 9 */
 .shots img { width:100%; object-fit:cover; }
-/* 10 */
-#s10 .split { grid-template-columns:880px 1fr; align-items:stretch; gap:60px; }
-#s10 .org { font-size:29px; gap:22px; } #s10 .org img { height:104px; }
-#s10 ul { padding-left:1.1em; }
+/* 10: build_slides.py đặt link video theo đúng vị trí khung này */
+#s10 video { display:block; width:1336px; height:752px; margin:auto; }
+/* 11 */
+#s11 .split { grid-template-columns:880px 1fr; align-items:stretch; gap:60px; }
+#s11 .org { font-size:29px; gap:22px; } #s11 .org img { height:104px; }
+#s11 ul { padding-left:1.1em; }
 </style>
 </head>
 <body>
@@ -184,6 +186,12 @@ figcaption, caption { margin-top:14px; font-size:30px; font-style:italic; text-a
 </section>
 
 <section id="s10">
+  <h2>Chuyển đổi giữa chế độ thường và chế độ ngủ</h2>
+  <figure><video controls preload="none" poster="../docs/images/demo_sleep_mode_poster.jpg" src="../docs/images/1797906432693_119509670933640358_9029989784483999838.mp4"></video>
+    <figcaption>Video đồng hồ vào và thoát chế độ ngủ (nhấn vào hình để phát)</figcaption></figure>
+</section>
+
+<section id="s11">
   <div class="split">
     <div style="display:flex;flex-direction:column;justify-content:space-between">
       <div class="org"><img src="../docs/images/Logo_UIT.jpg" alt="Logo UIT"><p>Trường Đại học Công nghệ Thông tin, ĐHQG-HCM<br><b>Khoa Khoa học Máy tính</b></p></div>

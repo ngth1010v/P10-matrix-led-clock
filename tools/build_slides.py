@@ -1,7 +1,8 @@
 """Chụp từng slide trong slides.html bằng Chrome/Edge headless rồi ghép thành docs/slides.pdf.
 
-Cần: Chrome hoặc Edge, và `pip install pillow`. Chạy: python tools/build_slides.py
+Cần: Chrome hoặc Edge, và `pip install pillow pymupdf`. Chạy: python tools/build_slides.py
 """
+import io
 import re
 import shutil
 import subprocess
@@ -9,12 +10,17 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import pymupdf
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 HTML = HERE / "slides.html"
 OUT = HERE.parent / "docs" / "slides.pdf"
 W, H, SCALE = 1920, 1080, 2
+# PDF không phát được video trong Chrome/Edge, nên khung video ở slide 10 là link tới file trên GitHub.
+VIDEO_URL = ("https://github.com/ngth1010v/P10-matrix-led-clock/blob/main/docs/images/"
+             "1797906432693_119509670933640358_9029989784483999838.mp4")
+VIDEO_BOX = (292, 170, 1628, 922)  # px trên slide 1920 x 1080
 
 BROWSER = next((b for b in (
     shutil.which("chrome"), shutil.which("google-chrome"), shutil.which("chromium"), shutil.which("msedge"),
@@ -43,5 +49,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp, ThreadPoolE
     pages = list(pool.map(lambda sid: capture(sid, tmp), ids))
 
 # 288 dpi: trang 13.33 x 7.5 inch, đúng khổ slide 16:9
-pages[0].save(OUT, save_all=True, append_images=pages[1:], resolution=288, quality=92, title="Đồng hồ LED P10 dùng ESP32")
+buf = io.BytesIO()
+pages[0].save(buf, "PDF", save_all=True, append_images=pages[1:], resolution=288, quality=92, title="Đồng hồ LED P10 dùng ESP32")
+with pymupdf.open(stream=buf.getvalue(), filetype="pdf") as doc:
+    page = doc[ids.index("s10")]
+    k = page.rect.width / W
+    page.insert_link({"kind": pymupdf.LINK_URI, "from": pymupdf.Rect(*(v * k for v in VIDEO_BOX)), "uri": VIDEO_URL})
+    doc.save(OUT)
 print(f"{OUT}: {len(pages)} trang, {OUT.stat().st_size / 1e6:.1f} MB")
