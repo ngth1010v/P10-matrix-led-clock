@@ -17,10 +17,10 @@ HERE = Path(__file__).resolve().parent
 HTML = HERE / "slides.html"
 OUT = HERE.parent / "docs" / "slides.pdf"
 W, H, SCALE = 1920, 1080, 2
-# PDF không phát được video trong Chrome/Edge, nên khung video ở slide 10 là link tới file trên GitHub.
+# PDF không phát được video trong Chrome/Edge, nên khung video ở slide 9 là link tới file trên GitHub.
 VIDEO_URL = ("https://github.com/ngth1010v/P10-matrix-led-clock/blob/main/docs/images/"
              "1797906432693_119509670933640358_9029989784483999838.mp4")
-VIDEO_BOX = (292, 170, 1628, 922)  # px trên slide 1920 x 1080
+VIDEO_BOX = (100, 170, 946, 646)  # px trên slide 1920 x 1080
 
 BROWSER = next((b for b in (
     shutil.which("chrome"), shutil.which("google-chrome"), shutil.which("chromium"), shutil.which("msedge"),
@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp, ThreadPoolE
 buf = io.BytesIO()
 pages[0].save(buf, "PDF", save_all=True, append_images=pages[1:], resolution=288, quality=92, title="Đồng hồ LED P10 dùng ESP32")
 with pymupdf.open(stream=buf.getvalue(), filetype="pdf") as doc:
-    page = doc[ids.index("s10")]
+    page = doc[ids.index("s9")]
     k = page.rect.width / W
     page.insert_link({"kind": pymupdf.LINK_URI, "from": pymupdf.Rect(*(v * k for v in VIDEO_BOX)), "uri": VIDEO_URL})
     doc.save(OUT)
